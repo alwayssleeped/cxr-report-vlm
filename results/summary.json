@@ -1,0 +1,123 @@
+{
+  "scope": "Research evaluation. Each experiment uses its own checkpoint and evaluation protocol.",
+  "baseline": {
+    "records": 2461,
+    "micro_f1_14_bootstrap_median": 0.43473517692856345,
+    "empty_outputs": 0,
+    "length_limited": 0
+  },
+  "probes": {
+    "images": 1889,
+    "patients": 485,
+    "eligible_region_finding_pairs": 51,
+    "compression_pair_auroc": [
+      0.8436729964034871,
+      0.858568576428025
+    ],
+    "projection_pair_auroc": [
+      0.8609350623172396,
+      0.8563915445456014
+    ],
+    "projection_pair_auroc_delta_95ci": [
+      -0.015712383646916867,
+      0.005953466992581602
+    ],
+    "pair_scope": "Compression and projection use separately trained probes."
+  },
+  "selector": {
+    "steps_per_arm": 313,
+    "mimic_dev": {
+      "records": 1663,
+      "patients": 485,
+      "micro_f1": [
+        0.3662,
+        0.3887
+      ],
+      "paired_delta_95ci": [
+        0.0087,
+        0.036
+      ]
+    },
+    "openi_external": {
+      "records": 3826,
+      "patients": 3826,
+      "micro_f1": [
+        0.1556,
+        0.1501
+      ],
+      "paired_delta_95ci": [
+        -0.0181,
+        0.0069
+      ],
+      "eos": [
+        0,
+        1
+      ]
+    }
+  },
+  "decode_diagnostics": {
+    "mimic_selector": {
+      "records_per_arm": 8,
+      "control": {
+        "eos": 6,
+        "length_limited": 2,
+        "empty": 0,
+        "repeated_sentence": 3,
+        "median_tokens": 81.5,
+        "median_repeated_four_word_fraction": 0.09003831417624521,
+        "chexbert_micro_f1": 0.37209302325581395
+      },
+      "candidate": {
+        "eos": 8,
+        "length_limited": 0,
+        "empty": 0,
+        "repeated_sentence": 0,
+        "median_tokens": 58.0,
+        "median_repeated_four_word_fraction": 0.0,
+        "chexbert_micro_f1": 0.47619047619047616
+      }
+    },
+    "openi_repetition": {
+      "records_per_arm": 8,
+      "control": {
+        "eos": 0,
+        "length_limited": 8,
+        "empty": 0,
+        "repeated_sentence": 3,
+        "median_tokens": 256.0,
+        "median_repeated_four_word_fraction": 0.38481664255934656,
+        "chexbert_micro_f1": 0.1111111111111111
+      },
+      "candidate": {
+        "eos": 0,
+        "length_limited": 8,
+        "empty": 0,
+        "repeated_sentence": 3,
+        "median_tokens": 256.0,
+        "median_repeated_four_word_fraction": 0.0025380710659898475,
+        "chexbert_micro_f1": 0.0
+      }
+    },
+    "openi_native_eos": {
+      "records_per_arm": 8,
+      "control": {
+        "eos": 0,
+        "length_limited": 8,
+        "empty": 0,
+        "repeated_sentence": 3,
+        "median_tokens": 256.0,
+        "median_repeated_four_word_fraction": 0.38481664255934656,
+        "chexbert_micro_f1": 0.1111111111111111
+      },
+      "candidate": {
+        "eos": 0,
+        "length_limited": 8,
+        "empty": 0,
+        "repeated_sentence": 3,
+        "median_tokens": 256.0,
+        "median_repeated_four_word_fraction": 0.38481664255934656,
+        "chexbert_micro_f1": 0.1111111111111111
+      }
+    }
+  }
+}

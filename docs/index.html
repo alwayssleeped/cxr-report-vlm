@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="基于 Ark⁺ 与 Qwen2.5-7B 的胸片报告生成项目，包含视觉语言桥接、病灶探针、配对评测与生成故障分析。">
+  <title>胸片报告生成与视觉事实评测</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header wrap">
+    <a class="brand" href="#top">CXR <span>REPORT VLM</span></a>
+    <nav aria-label="主导航">
+      <a href="#architecture">模型架构</a><a href="#results">实验结果</a><a href="#reproduce">复现</a>
+    </nav>
+  </header>
+  <main id="top">
+    <section class="hero wrap">
+      <div class="intro">
+        <p class="eyebrow">ARK⁺ × QWEN2.5-7B</p>
+        <h1>胸片报告生成<br>与视觉事实评测</h1>
+        <p class="lead">将胸片编码为 64 个视觉 token，让语言模型生成报告。再沿着特征和输出，检查病灶信息是否被保留、是否被正确表达。</p>
+        <div class="hero-actions"><a class="button" href="#results">查看实验结果</a><a class="text-link" href="#reproduce">了解复现流程</a></div>
+        <p class="scope">研究评测项目。本页展示已记录实验与模型流程。实际报告生成在 GPU 环境运行。</p>
+      </div>
+      <div class="model-panel" aria-label="视觉语言模型流程">
+        <div class="panel-label">从图像到报告</div>
+        <div class="grid-representation" aria-hidden="true"></div>
+        <p class="representation-caption">Ark⁺ Stage-3 视觉特征</p>
+        <div class="compression">
+          <div><strong>2,304</strong><span>密集视觉 token</span></div>
+          <span class="compression-line" aria-hidden="true"></span>
+          <div><strong>64</strong><span>压缩视觉 token</span></div>
+        </div>
+        <div class="panel-output"><span>视觉前缀</span><span>Qwen2.5-7B</span><span>文字报告</span></div>
+      </div>
+    </section>
+
+    <section id="architecture" class="section wrap">
+      <div class="section-heading"><div><p class="eyebrow">模型实现</p><h2>一张胸片如何进入语言模型</h2></div><p>选择模块，查看它处理的特征和训练方式。</p></div>
+      <div class="architecture-layout">
+        <div class="module-list" role="tablist" aria-label="模型模块" aria-orientation="vertical">
+          <button id="module-ark" role="tab" aria-selected="true" aria-controls="module-description" data-module="ark">Ark⁺<span>视觉编码器</span></button>
+          <button id="module-adapter" role="tab" aria-selected="false" aria-controls="module-description" data-module="adapter" tabindex="-1">RegionAdapter<span>特征适配与位置编码</span></button>
+          <button id="module-perceiver" role="tab" aria-selected="false" aria-controls="module-description" data-module="perceiver" tabindex="-1">Perceiver<span>64 个可学习 Query</span></button>
+          <button id="module-projector" role="tab" aria-selected="false" aria-controls="module-description" data-module="projector" tabindex="-1">Projector<span>768 维映射至 3,584 维</span></button>
+          <button id="module-qwen" role="tab" aria-selected="false" aria-controls="module-description" data-module="qwen" tabindex="-1">Qwen2.5-7B<span>自回归报告生成</span></button>
+        </div>
+        <article id="module-description" class="module-detail" role="tabpanel" aria-labelledby="module-ark" tabindex="0">
+          <p class="eyebrow" id="module-tag">冻结视觉主干</p><h3 id="module-title">Ark⁺ 视觉编码器</h3>
+          <p id="module-body">使用 Ark⁺ 的 Swin-Large 视觉主干编码胸片，在 Stage-3 取得 48×48 的特征网格。每个位置用一个 768 维向量表示，展平得到 2,304 个视觉 token。</p>
+          <div class="shape" id="module-shape">[B, 3, 768, 768] → [B, 2304, 768]</div>
+          <p class="detail-note" id="module-note">视觉语言对齐阶段冻结视觉主干，更新后续桥接模块。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="results" class="results-section">
+      <div class="wrap section">
+        <div class="section-heading"><div><p class="eyebrow">实验记录</p><h2>按模型与评测队列查看结果</h2></div><p>各实验保留自己的检查点、数据范围和指标口径。</p></div>
+        <div class="result-tabs" role="tablist" aria-label="实验组">
+          <button id="tab-baseline" data-result="baseline" role="tab" aria-selected="true" aria-controls="result-panel">报告生成基线</button>
+          <button id="tab-probes" data-result="probes" role="tab" aria-selected="false" aria-controls="result-panel" tabindex="-1">视觉病灶探针</button>
+          <button id="tab-selector" data-result="selector" role="tab" aria-selected="false" aria-controls="result-panel" tabindex="-1">Selector 内外部对照</button>
+        </div>
+        <div id="result-panel" role="tabpanel" aria-labelledby="tab-baseline" tabindex="0">
+          <div class="metric-row"><div><strong>2,461</strong><span>正位胸片记录</span></div><div><strong>0.4347</strong><span>14 类标签 Micro-F1</span></div><div><strong>0</strong><span>空输出与长度触顶记录</span></div></div>
+          <h3>两阶段 LoRA 基线</h3><p>按照 LLaVA-Rad 的报告评测口径，评估经过视觉对齐和指令微调的 Ark⁺–Qwen 模型。0.4347 是 Bootstrap 汇总的中位数。生成时采用贪心解码和 256 token 上限。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap findings">
+      <div><p class="eyebrow">当前发现</p><h2>特征里有信号，<br>报告仍会写错</h2></div>
+      <div class="finding-text">
+        <p>压缩和投影后的向量仍可被探针用于预测所评估的病灶标签。自由报告还会出现病灶遗漏、侧别或程度错误，后续需要继续验证视觉信号的使用方式。</p>
+        <p>在 OpenI 的固定权重小样本对照中，重复约束将四词短语重复比例中位数从 38.48% 降至 0.25%，8 例仍全部触及长度上限。改用 Qwen 原生 EOS 列表也未改变这批输出。</p>
+        <p class="detail-note">小样本用于排查故障。当前优先检查生成格式和结束行为，再在独立病例上确认改动收益。</p>
+      </div>
+    </section>
+
+    <section id="reproduce" class="section wrap reproduce">
+      <div class="section-heading"><div><p class="eyebrow">代码与复现</p><h2>用同一批胸片对齐两组报告</h2></div></div>
+      <div class="reproduce-layout"><div>
+        <p>配置 Ark⁺、Qwen 和实验检查点后，入口脚本生成逐例对照，并统计 EOS、截断、重复率和 CheXbert 分数。各组的病例标识与参考文本会先进行一致性检查。</p>
+        <p>Python 3.10，PyTorch 2.5.1，Transformers 5.14.1，timm 0.5.4。GPU 推理需要按数据与模型各自的许可准备权重及清单。</p>
+        <a id="repository-link" class="text-link" href="#architecture">查看模型与模块说明</a>
+      </div><div class="command-block"><div class="command-header"><span>GPU 环境</span><button id="copy-command" type="button">复制命令</button></div><pre><code id="run-command">python code/scripts/run_cxr_demo.py \
+  --val-parquet data/validate.parquet \
+  --checkpoint-none weights/control.pt \
+  --checkpoint-selector weights/selector.pt \
+  --max-samples 8 --max-new-tokens 256 \
+  --skip-chexbert --output-dir runs/comparison-01</code></pre><p id="copy-status" aria-live="polite"></p></div></div>
+    </section>
+  </main>
+  <footer class="wrap"><span>CXR Report VLM</span><span>研究代码与实验展示</span><a href="results.json" download>下载聚合指标</a></footer>
+</body>
+</html>

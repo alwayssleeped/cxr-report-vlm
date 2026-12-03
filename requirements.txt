@@ -1,0 +1,11 @@
+# Core versions from the validated research environment, Python 3.10.
+torch==2.5.1
+torchvision==0.20.1
+transformers==5.14.1
+timm==0.5.4
+pandas>=2.0,<3
+pyarrow>=14
+Pillow>=10
+numpy>=1.24,<2
+scikit-learn>=1.3
+tqdm>=4.65
